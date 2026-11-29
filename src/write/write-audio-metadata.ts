@@ -5,6 +5,7 @@ import { writeAsfOverrides } from './fields/asf-overrides'
 import { writeConvenienceFields } from './fields/convenience-fields'
 import { writeCustomTags } from './fields/custom-tags'
 import { writeNativeFields } from './fields/native-fields'
+import { dropUnrenderableFrames } from './formats/id3v2'
 import { getTagContext } from './tag-context'
 
 /**
@@ -31,6 +32,8 @@ export async function writeAudioMetadata(filePath: string, patch: AudioMetadataP
     if (patch.customTags) {
       writeCustomTags(ctx, patch.customTags)
     }
+
+    if (ctx.id3v2) dropUnrenderableFrames(ctx.id3v2)
 
     file.save()
   } catch (error) {

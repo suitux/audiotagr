@@ -97,6 +97,7 @@ import type { AudioFileMetadata, AudioMetadataPatch } from 'audiotagr/tags'
 - **Multi-value fields** are flattened with `;`. MP4 and ASF only store one string per field, so they come back joined with `; `.
 - **Rating** is exposed as 0-100 and stored as POPM (1-255) in ID3v2, as a plain number elsewhere.
 - **ID3v2.2 `TXX` frames** embed the description in the value; they are normalized to the `TXXX` shape (`ID3v2.2:TXX:MOOD`).
+- **Malformed ID3v2 frames** that taglib parses but cannot write back (a `UFID` with a null byte in its identifier, for instance) are dropped on save. Left in place, a single one makes every write to the file fail.
 
 ## Contributing
 

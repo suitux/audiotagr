@@ -3,8 +3,33 @@ import {
   Id3v2FrameIdentifiers,
   Id3v2PopularimeterFrame,
   Id3v2Tag,
-  Id3v2UserTextInformationFrame
+  Id3v2UserTextInformationFrame,
+  NotImplementedError
 } from 'node-taglib-sharp'
+
+/**
+ * Drop the frames taglib parsed but cannot write back.
+ *
+ * Some malformed frames survive parsing with their fields left undefined — a
+ * `UFID` whose identifier holds a null byte, or has no owner delimiter at all —
+ * and then throw `Argument null: text was not provided` on render. Since taglib
+ * re-renders the whole tag on every save, one such frame makes the file
+ * impossible to edit at all, whatever field is being written. Nothing of the
+ * frame is left to salvage by then, so removing it is the only way to save.
+ */
+export function dropUnrenderableFrames(id3v2: Id3v2Tag) {
+  for (const frame of [...id3v2.frames]) {
+    try {
+      frame.render(id3v2.version)
+    } catch (error) {
+      // taglib skips these two itself when it renders the tag.
+      if (error instanceof NotImplementedError) continue
+      if (error instanceof Error && error.constructor.name === 'NotSupportedError') continue
+
+      id3v2.removeFrame(frame)
+    }
+  }
+}
 
 /** Set (or remove, when `value` is empty) a `TXXX:<description>` user text frame. */
 export function setTxxx(id3v2: Id3v2Tag, description: string, value: string | undefined) {
