@@ -10,6 +10,6 @@ export function mapAudioProperties(format: IFormat, common: ICommonTagsResult): 
     bitsPerSample: format.bitsPerSample || null,
     codec: format.codec || null,
     lossless: format.lossless || false,
-    encoder: common.encodedby || null
+    encoder: common.encodedBy || null
   }
 }

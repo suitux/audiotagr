@@ -52,7 +52,7 @@ describe('file info', () => {
 describe('genre / style separation', () => {
   it('splits ID3v2.4 TXXX:STYLE out of Genre into Style', async () => {
     const meta = await read({
-      common: { genre: ['Pop Punk', 'acoustic'] },
+      common: { genres: ['Pop Punk', 'acoustic'] },
       native: {
         'ID3v2.4': [
           { id: 'TCON', value: 'Pop Punk' },
@@ -67,7 +67,7 @@ describe('genre / style separation', () => {
 
   it('splits Vorbis STYLE (FLAC/Ogg) out of Genre into Style', async () => {
     const meta = await read({
-      common: { genre: ['Pop Punk', 'acoustic'] },
+      common: { genres: ['Pop Punk', 'acoustic'] },
       native: {
         vorbis: [
           { id: 'GENRE', value: 'Pop Punk' },
@@ -82,7 +82,7 @@ describe('genre / style separation', () => {
 
   it('splits iTunes/M4A STYLE out of Genre into Style', async () => {
     const meta = await read({
-      common: { genre: ['Pop Punk', 'acoustic'] },
+      common: { genres: ['Pop Punk', 'acoustic'] },
       native: {
         'iTunes MP4': [
           { id: '©gen', value: 'Pop Punk' },
@@ -97,7 +97,7 @@ describe('genre / style separation', () => {
 
   it('splits ID3v2.2 TXX STYLE embedded as "STYLE\\0value"', async () => {
     const meta = await read({
-      common: { genre: ['Pop Punk', 'acoustic'] },
+      common: { genres: ['Pop Punk', 'acoustic'] },
       native: {
         'ID3v2.2': [
           { id: 'TCO', value: 'Pop Punk' },
@@ -112,7 +112,7 @@ describe('genre / style separation', () => {
 
   it('does not duplicate Style into custom tags', async () => {
     const meta = await read({
-      common: { genre: ['Pop Punk', 'acoustic'] },
+      common: { genres: ['Pop Punk', 'acoustic'] },
       native: {
         'ID3v2.4': [
           { id: 'TCON', value: 'Pop Punk' },
@@ -126,7 +126,7 @@ describe('genre / style separation', () => {
 
   it('keeps genuine multi-value genres when no STYLE frame is present', async () => {
     const meta = await read({
-      common: { genre: ['Rock', 'Metal'] },
+      common: { genres: ['Rock', 'Metal'] },
       native: {
         'ID3v2.4': [
           { id: 'TCON', value: 'Rock' },
@@ -141,7 +141,7 @@ describe('genre / style separation', () => {
 
   it('supports multiple STYLE values', async () => {
     const meta = await read({
-      common: { genre: ['Pop Punk', 'acoustic', 'lo-fi'] },
+      common: { genres: ['Pop Punk', 'acoustic', 'lo-fi'] },
       native: {
         'ID3v2.4': [
           { id: 'TCON', value: 'Pop Punk' },
@@ -185,7 +185,7 @@ describe('field mapping', () => {
       common: {
         artists: ['A', 'B'],
         rating: [{ rating: 0.8 }],
-        originalyear: 1998
+        originalYear: 1998
       }
     })
 

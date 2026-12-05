@@ -14,34 +14,47 @@ export function mapAudioTags(common: ICommonTagsResult, native: NativeTagMap | u
   return {
     title: common.title || null,
     artist: joinMultiValue(common.artists ?? []) || common.artist || null,
-    sortArtist: common.artistsort || null,
+    sortArtist: common.artistSort || null,
     album: common.album || null,
-    sortAlbum: common.albumsort || null,
-    trackNumber: common.track?.no || null,
-    trackTotal: common.track?.of || null,
-    discNumber: common.disk?.no || null,
-    discTotal: common.disk?.of || null,
+    sortAlbum: common.albumSort || null,
+    trackNumber: common.trackNumber || null,
+    trackTotal: common.trackTotal || null,
+    discNumber: common.discNumber || null,
+    discTotal: common.discTotal || null,
     year: common.year || null,
     bpm: common.bpm || null,
-    genre: joinMultiValue((common.genre ?? []).filter(g => !styleSet.has(g))) || null,
+    genre: joinMultiValue((common.genres ?? []).filter(g => !styleSet.has(g))) || null,
     style: joinMultiValue(styleValues) || null,
-    albumArtist: joinMultiValue(common.albumartists ?? []) || common.albumartist || null,
-    sortAlbumArtist: common.albumartistsort || null,
-    composer: joinMultiValue(common.composer ?? []) || null,
-    conductor: joinMultiValue(common.conductor ?? []) || null,
-    comment: common.comment?.[0]?.text || null,
+    albumArtist: joinMultiValue(common.albumArtists ?? []) || common.albumArtist || null,
+    sortAlbumArtist: common.albumArtistSort || null,
+    composer: joinMultiValue(common.composers ?? []) || null,
+    conductor: joinMultiValue(common.conductors ?? []) || null,
+    comment: common.comments?.[0]?.text || null,
     grouping: common.grouping || null,
-    publisher: joinMultiValue(common.label ?? []) || getNativeTagValue(native, 'PUBLISHER') || null,
-    catalogNumber: joinMultiValue(common.catalognumber ?? []) || null,
-    releaseType: joinMultiValue(common.releasetype ?? []) || null,
-    lyricist: joinMultiValue(common.lyricist ?? []) || null,
+    publisher: joinMultiValue(common.labels ?? []) || getNativeTagValue(native, 'PUBLISHER') || null,
+    catalogNumber: joinMultiValue(common.catalogNumber ?? []) || null,
+    releaseType: joinMultiValue(common.releaseType ?? []) || null,
+    lyricist: joinMultiValue(common.lyricists ?? []) || null,
     barcode: common.barcode || null,
     work: common.work || getNativeTagValue(native, 'WORK') || getNativeTagValue(native, 'TXXX:WORK') || null,
-    originalReleaseDate: common.originaldate || common.originalyear?.toString() || null,
+    originalReleaseDate: common.originalDate || common.originalYear?.toString() || null,
     copyright: common.copyright || null,
-    rating: common.rating?.[0]?.rating ? Math.round(common.rating[0].rating * 100) : null,
+    rating: mapRating(common, native),
     lyrics: common.lyrics?.[0]?.text || null,
     compilation: common.compilation || false,
     gapless: common.gapless || false
   }
+}
+
+function mapRating(common: ICommonTagsResult, native: NativeTagMap | undefined): number | null {
+  const score = common.rating?.[0]?.rating
+  if (typeof score === 'number') return Math.round(score * 100)
+
+  // APEv2 has no common rating mapping, so the writer stores a 0-100 RATING
+  // text item. Read it back through the native fallback.
+  const nativeRating = getNativeTagValue(native, 'RATING')
+  if (nativeRating === undefined) return null
+
+  const value = Number(nativeRating)
+  return Number.isFinite(value) && value >= 0 && value <= 100 ? Math.round(value) : null
 }
