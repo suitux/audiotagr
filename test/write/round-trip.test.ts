@@ -46,6 +46,15 @@ async function writeAndRead(name: string, patch: AudioMetadataPatch) {
 const ALL_FORMATS = ['sample.mp3', 'sample.flac', 'sample.m4a', 'sample.ogg', 'sample.opus', 'sample.wma']
 
 describe.each(ALL_FORMATS)('%s', name => {
+  it('prefers the artist tag over a disagreeing ARTISTS tag', async () => {
+    const meta = await writeAndRead(name, {
+      artist: 'Real Artist',
+      customTags: [{ key: 'ARTISTS', value: 'Stale Artist' }]
+    })
+
+    expect(meta.artist).toBe('Real Artist')
+  })
+
   it('round-trips the common fields', async () => {
     const meta = await writeAndRead(name, {
       title: 'Round Trip',

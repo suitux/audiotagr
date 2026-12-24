@@ -2,7 +2,7 @@ import type { ICommonTagsResult } from 'music-metadata'
 import { joinMultiValue } from '../shared/multi-value'
 import { AudioTags, NativeTagMap } from '../tags/domain'
 import { getNativeStyleValues } from '../tags/style-tag'
-import { getNativeTagValue } from './native-tags.mapper'
+import { getNativeTagValue, getStandardArtists } from './native-tags.mapper'
 
 export function mapAudioTags(common: ICommonTagsResult, native: NativeTagMap | undefined): AudioTags {
   // Parsers merge STYLE frames into the same common field as the genre frame.
@@ -13,7 +13,13 @@ export function mapAudioTags(common: ICommonTagsResult, native: NativeTagMap | u
 
   return {
     title: common.title || null,
-    artist: joinMultiValue(common.artists ?? []) || common.artist || null,
+    // `common.artists` mixes in ARTISTS tags, which may disagree with the
+    // standard artist tag, so it is only the fallback.
+    artist:
+      joinMultiValue(getStandardArtists(native, common.artist)) ||
+      joinMultiValue(common.artists ?? []) ||
+      common.artist ||
+      null,
     sortArtist: common.artistsort || null,
     album: common.album || null,
     sortAlbum: common.albumsort || null,
