@@ -15,6 +15,36 @@ export function getNativeTagValue(native: NativeTagMap | undefined, tagName: str
   return undefined
 }
 
+/** The frame or field each tag format defines for the track artist. */
+const STANDARD_ARTIST_IDS: Record<string, string> = {
+  'ID3v2.2': 'TP1',
+  'ID3v2.3': 'TPE1',
+  'ID3v2.4': 'TPE1',
+  vorbis: 'ARTIST',
+  iTunes: '©ART',
+  asf: 'AUTHOR',
+  APEv2: 'ARTIST'
+}
+
+/**
+ * Every value of the standard artist tag that `artist` was read from. Empty when
+ * it did not come from one, e.g. a file that only carries an ARTISTS tag.
+ */
+export function getStandardArtists(native: NativeTagMap | undefined, artist: string | undefined): string[] {
+  if (!native || !artist) return []
+
+  for (const [formatType, tags] of Object.entries(native)) {
+    const values = tags
+      .filter(t => t.id.toUpperCase() === STANDARD_ARTIST_IDS[formatType]?.toUpperCase())
+      .map(t => t.value)
+      .filter((value): value is string => typeof value === 'string')
+
+    if (values.includes(artist)) return values
+  }
+
+  return []
+}
+
 /**
  * Native tags with no dedicated field, keyed as `format:tagId` (or
  * `format:TXX:description` once an ID3v2.2 user frame is unpacked).

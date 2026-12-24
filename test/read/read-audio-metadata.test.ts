@@ -194,3 +194,46 @@ describe('field mapping', () => {
     expect(meta.originalReleaseDate).toBe('1998')
   })
 })
+
+describe('artist', () => {
+  it('keeps every value of the standard artist tag when ARTISTS disagrees', async () => {
+    const meta = await read({
+      common: { artist: 'A', artists: ['A', 'B', 'Stale'] },
+      native: {
+        'ID3v2.4': [
+          { id: 'TPE1', value: 'A' },
+          { id: 'TPE1', value: 'B' },
+          { id: 'TXXX:ARTISTS', value: 'Stale' }
+        ]
+      }
+    })
+
+    expect(meta.artist).toBe('A;B')
+  })
+
+  it('takes the values from the format the artist was read from', async () => {
+    const meta = await read({
+      common: { artist: 'Full Artist Name', artists: ['Full Artist Name'] },
+      native: {
+        ID3v1: [{ id: 'artist', value: 'Full Artist' }],
+        APEv2: [{ id: 'Artist', value: 'Full Artist Name' }]
+      }
+    })
+
+    expect(meta.artist).toBe('Full Artist Name')
+  })
+
+  it('falls back to the ARTISTS tag when there is no standard artist tag', async () => {
+    const meta = await read({
+      common: { artist: 'A & B', artists: ['A', 'B'] },
+      native: {
+        vorbis: [
+          { id: 'ARTISTS', value: 'A' },
+          { id: 'ARTISTS', value: 'B' }
+        ]
+      }
+    })
+
+    expect(meta.artist).toBe('A;B')
+  })
+})
